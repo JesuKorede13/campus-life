@@ -77,6 +77,14 @@ const EVENTS=[
 ["A friend says there's an investment that doubles money in 3 days.",[["Put in ₦5,000","The admin has left the group.",-5000,-2,-10,-4],["Ignore it","By Friday, your friend needed comforting.",0,0,0,2]]],
 ["Semester break talk already. Your crew wants matching shirts.",[["Pay up","The pictures are legendary.",-3500,0,0,15],["Wear your own","You're in the picture. Slightly off theme.",0,0,0,-6]]],
 ];
+// three subjects; question, right answer, two wrong answers
+const QUIZ={
+Computation:[["What is binary 1010 in decimal?","10","8","12"],["What does CPU stand for?","Central Processing Unit","Computer Primary Unit","Central Program Utility"],["Which memory loses its data when power goes off?","RAM","ROM","Hard disk"],["How many bits make one byte?","8","4","16"],["A stack removes items in which order?","Last in, first out","First in, first out","Smallest first"],["A queue removes items in which order?","First in, first out","Last in, first out","Largest first"],["Binary search only works on data that is what?","Sorted","Unique","Numeric"],["What is hexadecimal F in decimal?","15","16","14"],["What is an algorithm?","Step-by-step method to solve a problem","A programming language","A type of hardware"],["An AND gate outputs 1 when?","Both inputs are 1","Either input is 1","Both inputs are 0"],["What is the time complexity of binary search?","O(log n)","O(n)","O(n²)"],["The Turing test asks whether a machine can what?","Pass for a human in conversation","Calculate faster than a human","Repair itself"]],
+Mathematics:[["What is the derivative of x²?","2x","x","x³/3"],["What is the integral of 2x?","x² + C","2 + C","2x² + C"],["What is log₁₀ 1000?","3","10","100"],["What is 7! ÷ 6!?","7","1","42"],["What is 0!?","1","0","Undefined"],["What is {1,2,3} ∩ {2,3,4}?","{2,3}","{1,4}","{1,2,3,4}"],["How many subsets does a 3-element set have?","8","6","3"],["On a fair die, what is the chance of an even number?","1/2","1/3","1/6"],["Which of these is a prime number?","29","27","21"],["Solve: 2x + 5 = 17","x = 6","x = 11","x = 7"],["What is 2 to the power of 10?","1024","1000","512"]],
+Philosophy:[["Who said “I think, therefore I am”?","Descartes","Aristotle","Plato"],["Who tutored Alexander the Great?","Aristotle","Socrates","Descartes"],["Plato was a student of whom?","Socrates","Aristotle","Kant"],["What is the study of knowledge called?","Epistemology","Aesthetics","Ontology"],["What is the study of right and wrong called?","Ethics","Metaphysics","Aesthetics"],["Attacking the person instead of the argument is called?","Ad hominem","Straw man","Red herring"],["All men are mortal. Socrates is a man. So?","Socrates is mortal","All mortals are men","Socrates is all men"],["If P then Q. P is true. What follows?","Q is true","Q is false","Nothing follows"],["If it rains, the road is wet. The road is not wet. So?","It did not rain","It rained","The road will be wet"],["What is the truth value of “P and not P”?","Always false","Always true","Depends on P"],["“The unexamined life is not worth living” is credited to?","Socrates","Nietzsche","Confucius"]]};
+const QUIZ_WEEKS=[4,8,12];
+function shuffle(x){const d=[...x];for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function quizEvent([subject,[q,right,...wrong]]){return ["Pop quiz · "+subject+": "+q,shuffle([right,...wrong]).map(a=>a===right?[a,"Correct! The lecturer nodded at you.",0,8,-3,0,"quiz"]:[a,"Wrong. The answer is "+right+".",0,-3,-3,0])]}
 const WEEKS=13, UPKEEP=1500;
 let S, app=document.getElementById("app");
 const clamp=v=>Math.max(0,Math.min(100,v)), naira=n=>(n<0?"−":"")+"₦"+Math.abs(n).toLocaleString("en-NG");
@@ -89,8 +97,8 @@ function title(){const b=store.get();el(`<div class="label">100 level · first s
 <p>Every week costs ${naira(UPKEEP)} to feed and move around. Run out of energy and your semester is over.</p>
 ${b?`<p class="label">Your best GPA: ${b.toFixed(2)}</p>`:""}<button class="go" id="start">Resume lectures</button>`);
 document.getElementById("start").onclick=start}
-function start(){const d=[...EVENTS];for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
-S={week:1,money:20000,grade:45,energy:75,social:40,deck:d.slice(0,WEEKS),tags:{}};week()}
+function start(){const d=shuffle(EVENTS).slice(0,WEEKS-QUIZ_WEEKS.length),qs=shuffle(Object.keys(QUIZ)).map(k=>[k,shuffle(QUIZ[k])[0]]);QUIZ_WEEKS.forEach((w,i)=>d.splice(w-1,0,quizEvent(qs[i])));
+S={week:1,money:20000,grade:45,energy:75,social:40,deck:d,tags:{}};week()}
 function week(){const [q,cs]=S.deck[S.week-1];el(`<div class="label">Week ${S.week} of ${WEEKS}</div>${meters()}<div class="card"><h2>${q}</h2></div><div class="stack">${cs.map((c,i)=>{const no=c[2]<0&&-c[2]>S.money;return `<button data-i="${i}" ${no?"disabled":""}>${c[0]}${c[2]<0?` <span class="label">${naira(c[2])}${no?" · can't afford":""}</span>`:""}</button>`}).join("")}</div>`);
 app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>pick(cs[+b.dataset.i]))}
 function pick(c){const [,out,dm,raw,de,ds,tag]=c;const dg=raw>0&&S.grade>=65?Math.ceil(raw*(S.grade>=80?.25:.5)):raw;S.money+=dm;S.grade=clamp(S.grade+dg);S.energy=clamp(S.energy+de);S.social=clamp(S.social+ds);if(tag)S.tags[tag]=(S.tags[tag]||0)+1;
@@ -120,9 +128,9 @@ const cls=out?"Semester deferred":gpa>=4.5?"First class":gpa>=3.5?"Second class 
 const co=out?"All of them":gpa<.8?"3":gpa<1.2?"2":gpa<1.5?"1":"0";
 const who=title_for(out,gpa);
 if(gpa>store.get())store.set(gpa);
-const text=`CAMPUS LIFE: I finished 100L first semester as "${who}". GPA ${gpa.toFixed(2)}, carryovers: ${co}, ${naira(S.money)} left${S.tags.heartbreak?", 1 heartbreak":""}. Can you beat it? https://jesukorede13.github.io/campus-life/`;
+const text=`CAMPUS LIFE: I finished 100L first semester as "${who}". GPA ${gpa.toFixed(2)}, carryovers: ${co}, quiz: ${S.tags.quiz||0}/3, ${naira(S.money)} left${S.tags.heartbreak?", 1 heartbreak":""}. Can you beat it? https://jesukorede13.github.io/campus-life/`;
 el(`<div class="label">Statement of result</div><div class="card slip"><div class="gpa">${gpa.toFixed(2)}</div><div class="label">GPA out of 5.00</div><div class="stamp">${cls}</div><h2>${who}</h2>
-<dl><dt>Carryovers</dt><dd>${co}</dd><dt>Money left</dt><dd>${naira(S.money)}</dd><dt>Social life</dt><dd>${S.social}/100</dd><dt>Side hustles</dt><dd>${S.tags.hustle||0}</dd><dt>Heartbreaks</dt><dd>${S.tags.heartbreak||0}</dd><dt>Weeks survived</dt><dd>${S.week}/${WEEKS}</dd></dl></div>
+<dl><dt>Pop quizzes</dt><dd>${S.tags.quiz||0}/3</dd><dt>Carryovers</dt><dd>${co}</dd><dt>Money left</dt><dd>${naira(S.money)}</dd><dt>Social life</dt><dd>${S.social}/100</dd><dt>Side hustles</dt><dd>${S.tags.hustle||0}</dd><dt>Heartbreaks</dt><dd>${S.tags.heartbreak||0}</dd><dt>Weeks survived</dt><dd>${S.week}/${WEEKS}</dd></dl></div>
 <button class="go" id="copy">Copy my result</button><textarea id="txt" rows="4" readonly>${text}</textarea><button id="again">Play again</button>`);
 const t=document.getElementById("txt"),b=document.getElementById("copy");
 b.onclick=()=>{const fail=()=>{t.select();b.textContent="Text selected. Copy it from below"};try{navigator.clipboard.writeText(text).then(()=>b.textContent="Copied. Paste it in the group",fail)}catch(e){fail()}};
