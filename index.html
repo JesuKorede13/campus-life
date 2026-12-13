@@ -249,27 +249,34 @@ const store={get(){try{return +localStorage.getItem("cl-best-v2")||0}catch(e){re
 function el(html){app.innerHTML=html;scrollTo(0,0)}
 function meters(){const m=(n,v)=>`<div class="m"><div class="row"><span class="label">${n}</span><b>${v}</b></div><div class="bar"><i class="${v<25?"low":""}" style="width:${v}%"></i></div></div>`;
 return `<div class="meters"><div class="m"><div class="label">Money</div><b>${naira(S.money)}</b></div>${m("Grades",S.grade)}${m("Energy",S.energy)}${m("Social",S.social)}</div>`}
+// keep the semester in progress on this phone, so a reload doesn't lose it
+function save(){try{localStorage.setItem("cl-save",JSON.stringify({S,w:QUIZ_WEEKS,code:chosen&&chosen.code,level,sem}))}catch(e){}}
+function saved(){try{const d=JSON.parse(localStorage.getItem("cl-save"));return d&&d.S&&d.S.deck&&d.S.deck[d.S.week-1]?d:null}catch(e){return null}}
+function forget(){try{localStorage.removeItem("cl-save")}catch(e){}}
+function resume(d){S=d.S;QUIZ_WEEKS=d.w;level=d.level;sem=d.sem;chosen=COURSES.find(c=>c.code===d.code)||null;
+if(!S.done)return week();if(S.week===WEEKS||S.energy<=0)return end();S.week++;week()}
 function title(){const b=store.get();el(`<div class="label">New semester</div><h1>Campus Life</h1>
 <p>A new semester begins. You have ₦20,000, plenty of hope and 13 weeks until exams.</p>
 <p>Every week costs ${naira(UPKEEP)} to feed and move around. Run out of energy and your semester is over.</p>
 <div class="card"><label class="label" for="level">Pop quiz questions</label><select id="level"><option value="0">General (Computation, Maths, Philosophy)</option>${[100,200,300,400,500].map(l=>`<option value="${l}">${l} level courses</option>`).join("")}</select>
 <select id="sem" aria-label="Semester" hidden><option value="1">First semester</option><option value="2">Second semester</option></select><select id="course" aria-label="Course" hidden></select><p id="outline" hidden></p></div>
-${b?`<p class="label">Your best GPA: ${b.toFixed(2)}</p>`:""}<button class="go" id="start">Resume lectures</button>`);
+${b?`<p class="label">Your best GPA: ${b.toFixed(2)}</p>`:""}${saved()?`<button class="go" id="cont">Continue from week ${saved().S.week}</button><button id="start">Start a new semester</button>`:`<button class="go" id="start">Resume lectures</button>`}`);
 const L=document.getElementById("level"),C=document.getElementById("course"),O=document.getElementById("outline"),M=document.getElementById("sem");M.value=sem;
 const outline=()=>{chosen=COURSES.find(c=>c.code===C.value)||null;O.hidden=!chosen;if(level&&!chosen){O.hidden=false;O.textContent="No quiz courses this semester. You will get general questions.";return}
 if(chosen)O.innerHTML=`<span class="label">${chosen.book?"Topics from the handbook":"Draft outline"} · ${chosen.qs.length+2*(chosen.terms||[]).length+(GEN[chosen.code]?100:0)}+ questions</span><br>${esc(chosen.topics)}`};
 const fill=keep=>{level=+L.value;sem=+M.value;M.hidden=!level;const list=COURSES.filter(c=>c.levels.includes(level)&&c.sem===sem);C.hidden=!list.length;C.innerHTML=list.map(c=>`<option value="${c.code}">${c.code}: ${esc(c.title)}</option>`).join("");if(keep&&list.includes(keep))C.value=keep.code;outline()};
 L.value=level;fill(chosen);L.onchange=()=>fill();M.onchange=()=>fill();C.onchange=outline;
-document.getElementById("start").onclick=start}
+document.getElementById("start").onclick=start;const k=document.getElementById("cont");if(k)k.onclick=()=>resume(saved())}
 function start(){const count=3+Math.floor(Math.random()*3);QUIZ_WEEKS=shuffle([2,3,4,5,6,7,8,9,10,11,12,13]).slice(0,count).sort((a,b)=>a-b);const d=shuffle(EVENTS).slice(0,WEEKS-QUIZ_WEEKS.length),qs=quizSet();QUIZ_WEEKS.forEach((w,i)=>d.splice(w-1,0,quizEvent(qs[i])));
 S={week:1,money:20000,grade:45,energy:75,social:40,deck:d,tags:{},missed:[]};week()}
-function week(){const [q,cs]=S.deck[S.week-1];el(`<div class="label">Week ${S.week} of ${WEEKS}</div>${meters()}<div class="card"><h2>${q}</h2></div><div class="stack">${cs.map((c,i)=>{const no=c[2]<0&&-c[2]>S.money;return `<button data-i="${i}" ${no?"disabled":""}>${c[0]}${c[2]<0?` <span class="label">${naira(c[2])}${no?" · can't afford":""}</span>`:""}</button>`}).join("")}</div>`);
+function week(){S.done=false;save();const [q,cs]=S.deck[S.week-1];el(`<div class="label">Week ${S.week} of ${WEEKS}</div>${meters()}<div class="card"><h2>${q}</h2></div><div class="stack">${cs.map((c,i)=>{const no=c[2]<0&&-c[2]>S.money;return `<button data-i="${i}" ${no?"disabled":""}>${c[0]}${c[2]<0?` <span class="label">${naira(c[2])}${no?" · can't afford":""}</span>`:""}</button>`}).join("")}</div>`);
 app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>pick(cs[+b.dataset.i]))}
 function pick(c){const [,out,dm,raw,de,ds,tag]=c;const dg=raw>0&&S.grade>=65?Math.ceil(raw*(S.grade>=80?.25:.5)):raw;S.money+=dm;S.grade=clamp(S.grade+dg);S.energy=clamp(S.energy+de);S.social=clamp(S.social+ds);if(tag)S.tags[tag]=(S.tags[tag]||0)+1;
 let note="";if(S.money>=UPKEEP)S.money-=UPKEEP;else{S.money=0;S.energy=clamp(S.energy-12);note="You couldn't afford to eat properly this week. Energy −12."}
 if(S.energy>0)S.energy=clamp(S.energy+4);
 const chip=(n,v,f)=>v?`<span class="${v>0?"up":"down"}">${n} ${f?naira(v):(v>0?"+":"−")+Math.abs(v)}</span>`:"";
 const asked=S.deck[S.week-1][0];if(asked.startsWith("Pop quiz")&&tag!=="quiz")S.missed.push([asked.replace("Pop quiz · ",""),out.replace("Wrong. ","")]);
+S.done=true;save();
 const last=S.week===WEEKS||S.energy<=0;
 el(`<div class="label">Week ${S.week} of ${WEEKS}</div>${meters()}<div class="card"><h2>${out}</h2><div class="chips">${chip("Money",dm,1)}${chip("Grades",dg)}${chip("Energy",de)}${chip("Social",ds)}</div>${note?`<p class="down">${note}</p>`:""}<p class="label">Weekly feeding and transport: ${naira(UPKEEP)} · rest: Energy +4</p></div><button class="go" id="next">${last?(S.energy<=0?(S.week>=SICK_WEEK?"Drag yourself to the exam hall":"You can't go on"):"Write your exams"):"Next week"}</button>`);
 document.getElementById("next").onclick=()=>{if(last)end();else{S.week++;week()}}}
@@ -295,6 +302,7 @@ const co=out?"None (deferred)":gpa<.8?"3":gpa<1.2?"2":gpa<1.5?"1":"0";
 const who=sick?(gpa<1.5?"Body said no":"Passed on painkillers"):title_for(out,gpa);
 const status=out?`Deferred: energy ran out in week ${S.week}, so no exams were written.`:sick?`Energy ran out in week ${S.week}. You wrote your exams sick${gpa<1.5?" and failed":""}.`:"";
 const shown=out?"N/A":gpa.toFixed(2),term=`${level||100}L ${level&&sem===2?"second":"first"} semester`;
+forget();
 if(!out&&gpa>store.get())store.set(gpa);
 const link="https://jesukorede13.github.io/campus-life/",quiz=`${chosen?chosen.code+" ":""}quiz: ${S.tags.quiz||0}/${QUIZ_WEEKS.length}`;
 const text=out?`CAMPUS LIFE: I deferred ${term} in week ${S.week} because my energy ran out. ${quiz}. Can you survive it? ${link}`
