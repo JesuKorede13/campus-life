@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}</style>
+</head>
+<body>
+<title>Campus Life</title>
+<meta name="claude:search" content="A short text life-simulation game about surviving the first semester of 100 level at a Nigerian university. Players make weekly choices that move money, grades, energy and social life, then get a shareable result slip with a GPA.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* one-column phone game: meters on top, week's situation, choices; ends on a result slip */
+:root{--bg:#e8efe9;--card:#fbfdfb;--ink:#14235c;--soft:#54608a;--line:#b9c8bf;--stamp:#7b2fa8;--mark:#ffd84d;--bad:#b3261e;--good:#146c43;
+--disp:"Bricolage Grotesque",system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--mono:"Space Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1530;--card:#19214a;--ink:#eef1ff;--soft:#a9b2da;--line:#343f70;--stamp:#d29af2;--mark:#ffd84d;--bad:#ff9a91;--good:#7ddba8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1530;--card:#19214a;--ink:#eef1ff;--soft:#a9b2da;--line:#343f70;--stamp:#d29af2;--mark:#ffd84d;--bad:#ff9a91;--good:#7ddba8;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+main{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:var(--disp);margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:3.4rem;font-weight:800}h2{font-size:1.55rem;font-weight:800}
+p{margin:0}.label{font:700 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.card{background:var(--card);border:2px solid var(--ink);padding:20px;display:flex;flex-direction:column;gap:12px}
+button{font:600 1rem/1.4 var(--body);text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:13px 15px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button.go{background:var(--mark);color:#14235c;text-align:center;font-weight:600}
+.stack{display:flex;flex-direction:column;gap:12px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.m b{font:700 1rem var(--mono);font-variant-numeric:tabular-nums}
+.m .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bar{height:8px;border:1px solid var(--ink);margin-top:3px}.bar i{display:block;height:100%;background:var(--ink)}
+.bar i.low{background:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;font:700 .8rem var(--mono)}
+.chips span{border:1px solid currentColor;padding:2px 8px}.up{color:var(--good)}.down{color:var(--bad)}
+.slip{position:relative}
+.gpa{font:700 3.6rem/1 var(--mono)}
+.stamp{align-self:flex-start;border:3px double var(--stamp);color:var(--stamp);font:800 1.15rem var(--disp);text-transform:uppercase;padding:6px 12px;transform:rotate(-4deg)}
+dl{display:grid;grid-template-columns:1fr auto;margin:0;gap:6px 12px;border-top:2px dashed var(--line);padding-top:12px}
+dt{color:var(--soft)}dd{margin:0;text-align:right;font-family:var(--mono)}
+textarea{width:100%;box-sizing:border-box;font:.85rem var(--mono);background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px}
+</style>
+<main id="app"></main>
+<script>
+// [situation, [ [choice, what happened, money, grades, energy, social, tag] ]]
+const EVENTS=[
+["The lecturer says the handout is ₦2,000. He also says he has a list of buyers.",[["Buy it","Your name is on the list.",-2000,8,0,0],["Photocopy a friend's own","Faded, but readable. Mostly.",-500,4,-3,3],["Skip it","You saved your money. Page 14 came out in the test.",0,-6,10,0]]],
+["7am lecture across town. There is already traffic.",[["Wake at 4:30 and go","You sat in front. You also slept in front.",-700,7,-18,0],["Ask a coursemate to brief you","“He didn't teach anything much.” He taught a lot.",0,-4,8,4]]],
+["Group project. Your members have vanished.",[["Do it alone","Excellent work. Five names on it.",0,10,-20,2],["Threaten to remove names","Three people suddenly have ideas.",0,6,-6,-6],["Disappear too","The group scored what you all deserved.",0,-9,8,0]]],
+["A coursemate invites you to a hangout the night before a test.",[["Go","Great night. The test was a rumour until 8am.",-1500,-9,-8,16],["Stay and read","You read. The group chat was lit without you.",0,8,-6,-6]]],
+["NEPA takes light. Your phone is at 6% and your notes are on it.",[["Pay to charge at the shop","Full battery, lighter pocket.",-300,5,-3,0],["Read with a friend's lamp","You both read. You mostly gisted.",0,2,-6,8],["Sleep","Best sleep of the semester.",0,-4,18,0]]],
+["Someone offers you work typing assignments for ₦500 a page.",[["Take it","Money entered. Your own assignment did not.",5000,-5,-16,0,"hustle"],["Face your books","Poverty, but with understanding.",0,6,0,0]]],
+["Home sends ₦10,000 with a voice note about reading your books.",[["Save most of it","Future you is grateful.",10000,0,3,0],["Celebrate with the guys","You are loved. You are also ₦6,000 lighter.",4000,-3,0,14]]],
+["Surprise test. The lecturer is smiling.",[["Answer what you know","Some of it was right.",0,3,-6,0],["Look at your neighbour's paper","He was writing a different set.",0,-10,-5,-3]]],
+["Your departmental dues are due. Receipts will be checked before exams.",[["Pay now","Peace of mind.",-3000,3,0,3],["Pay later","Later found you at the exam hall door.",0,-6,-6,0]]],
+["The class rep needs someone to share handouts.",[["Volunteer","Now everybody knows your name. Everybody calls you.",0,2,-12,14],["Look at your phone","Very interesting wallpaper.",0,0,0,-3]]],
+["You like someone in your tutorial group.",[["Shoot your shot","It's a yes. Your calls now last three hours.",-2000,-5,-5,16,"love"],["Stay focused","You will think about this in 400 level.",0,4,0,-3]]],
+["The person you've been talking to says, “We need to talk.”",[["Talk","It was not good talk.",0,-5,-15,-5,"heartbreak"],["Say your network is bad","You bought one week of peace.",0,0,-4,-6]]],
+["Lecture cancelled after you have already arrived.",[["Go to the library","A rare and powerful move.",0,8,-6,0],["Sit and gist under the tree","You learned everyone's business.",-500,-2,4,12]]],
+["Malaria. Or stress. Your body is not saying which.",[["Go to a clinic and rest","Treated properly. You bounced back.",-3500,-2,22,0],["Manage it","You managed. Barely.",0,-6,-22,0]]],
+["Fuel price goes up and transport fare follows it.",[["Pay the new fare","Your wallet noticed.",-2000,2,0,0],["Trek it","Cardio was not on your timetable.",0,0,-16,0]]],
+["Night class in your coursemate's area. Tough course.",[["Attend","Someone finally explained it properly.",-600,11,-15,5],["Watch videos at home","One video became eleven. Two were on the course.",0,2,-6,0]]],
+["A senior offers you “expo” for the exam, for ₦5,000.",[["Refuse","You kept your money and your name.",0,3,3,0],["Report to your course adviser","Handled quietly. The adviser remembers you well.",0,5,0,-4]]],
+["Your best friend wants to borrow ₦3,000 till Friday.",[["Lend it","Which Friday? Still unclear.",-3000,0,0,10],["Say you're broke too","You said it with a straight face.",0,0,0,-8]]],
+["Freshers' week party. Everyone is posting.",[["Attend","Your status had its best day ever.",-2500,-3,-10,18],["Rest at home","You woke up fresh and slightly forgotten.",0,0,15,-8]]],
+["An assignment is due at midnight. It is 9pm.",[["Grind it out","Submitted 11:58. Your heart is still racing.",0,8,-14,0],["Copy a friend and change words","The lecturer noticed the twins.",0,-8,0,-4],["Sleep","Zero is also a score.",0,-10,12,0]]],
+["Your phone screen cracks.",[["Fix it","Working again, wallet grieving.",-6000,0,0,2],["Use it like that","Every PDF is now a puzzle.",0,-4,-4,0]]],
+["A tech skills club meets on Saturdays.",[["Join","You built something small and it worked.",-500,3,-10,10,"skill"],["Saturday is for washing","Clean clothes, quiet life.",0,0,6,-2]]],
+["You're offered weekend work at a shop.",[["Accept","Alert entered. Your legs filed a complaint.",7000,-4,-20,-4,"hustle"],["Decline","Your weekend stays yours.",0,3,8,0]]],
+["The venue changed. Only the group chat knew. You muted it.",[["Unmute and run","You arrived sweating, but you arrived.",0,0,-10,3],["Go home","Attendance was taken. Of course.",0,-8,6,0]]],
+["Lecturer asks a question and looks straight at you.",[["Attempt it","Half correct. He liked the confidence.",0,6,-4,5],["Study your shoes","The shoes are fine. He moved on.",0,-2,0,-2]]],
+["Your course mates start a WhatsApp argument at 1am.",[["Jump in","You won. Nobody remembers what.",0,-3,-10,8],["Read silently and type nothing","You know all the gist. Nobody knows you were there. It is now 2:30am.",0,-1,-8,2],["Go to sleep","Elite decision.",0,2,10,-2]]],
+["Past questions are circulating for ₦1,000.",[["Buy and practise","Patterns. You see patterns now.",-1000,10,-6,0],["Read the whole note instead","Noble. Long. Very long.",0,5,-13,0]]],
+["It rains heavily on your way to class.",[["Go anyway","Wet shoes, marked attendance.",-800,6,-12,0],["Turn back","The bed received you warmly.",0,-5,12,0]]],
+["A friend says there's an investment that doubles money in 3 days.",[["Put in ₦5,000","The admin has left the group.",-5000,-2,-10,-4],["Ignore it","By Friday, your friend needed comforting.",0,0,0,2]]],
+["Semester break talk already. Your crew wants matching shirts.",[["Pay up","The pictures are legendary.",-3500,0,0,15],["Wear your own","You're in the picture. Slightly off theme.",0,0,0,-6]]],
+];
+const WEEKS=13, UPKEEP=1500;
+let S, app=document.getElementById("app");
+const clamp=v=>Math.max(0,Math.min(100,v)), naira=n=>(n<0?"−":"")+"₦"+Math.abs(n).toLocaleString("en-NG");
+const store={get(){try{return +localStorage.getItem("cl-best")||0}catch(e){return 0}},set(v){try{localStorage.setItem("cl-best",v)}catch(e){}}};
+function el(html){app.innerHTML=html;scrollTo(0,0)}
+function meters(){const m=(n,v)=>`<div class="m"><div class="row"><span class="label">${n}</span><b>${v}</b></div><div class="bar"><i class="${v<25?"low":""}" style="width:${v}%"></i></div></div>`;
+return `<div class="meters"><div class="m"><div class="label">Money</div><b>${naira(S.money)}</b></div>${m("Grades",S.grade)}${m("Energy",S.energy)}${m("Social",S.social)}</div>`}
+function title(){const b=store.get();el(`<div class="label">100 level · first semester</div><h1>Campus Life</h1>
+<p>You just got admission. You have ₦20,000, plenty of hope and 13 weeks until exams.</p>
+<p>Every week costs ${naira(UPKEEP)} to feed and move around. Run out of energy and your semester is over.</p>
+${b?`<p class="label">Your best GPA: ${b.toFixed(2)}</p>`:""}<button class="go" id="start">Resume lectures</button>`);
+document.getElementById("start").onclick=start}
+function start(){const d=[...EVENTS];for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+S={week:1,money:20000,grade:45,energy:75,social:40,deck:d.slice(0,WEEKS),tags:{}};week()}
+function week(){const [q,cs]=S.deck[S.week-1];el(`<div class="label">Week ${S.week} of ${WEEKS}</div>${meters()}<div class="card"><h2>${q}</h2></div><div class="stack">${cs.map((c,i)=>{const no=c[2]<0&&-c[2]>S.money;return `<button data-i="${i}" ${no?"disabled":""}>${c[0]}${c[2]<0?` <span class="label">${naira(c[2])}${no?" · can't afford":""}</span>`:""}</button>`}).join("")}</div>`);
+app.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>pick(cs[+b.dataset.i]))}
+function pick(c){const [,out,dm,dg,de,ds,tag]=c;S.money+=dm;S.grade=clamp(S.grade+dg);S.energy=clamp(S.energy+de);S.social=clamp(S.social+ds);if(tag)S.tags[tag]=(S.tags[tag]||0)+1;
+let note="";if(S.money>=UPKEEP)S.money-=UPKEEP;else{S.money=0;S.energy=clamp(S.energy-12);note="You couldn't afford to eat properly this week. Energy −12."}
+if(S.energy>0)S.energy=clamp(S.energy+4);
+const chip=(n,v,f)=>v?`<span class="${v>0?"up":"down"}">${n} ${f?naira(v):(v>0?"+":"−")+Math.abs(v)}</span>`:"";
+const last=S.week===WEEKS||S.energy<=0;
+el(`<div class="label">Week ${S.week} of ${WEEKS}</div>${meters()}<div class="card"><h2>${out}</h2><div class="chips">${chip("Money",dm,1)}${chip("Grades",dg)}${chip("Energy",de)}${chip("Social",ds)}</div>${note?`<p class="down">${note}</p>`:""}<p class="label">Weekly feeding and transport: ${naira(UPKEEP)} · rest: Energy +4</p></div><button class="go" id="next">${last?(S.energy<=0?"You can't go on":"Write your exams"):"Next week"}</button>`);
+document.getElementById("next").onclick=()=>{if(last)end();else{S.week++;week()}}}
+function end(){const out=S.energy<=0;
+let score=S.grade+(S.energy<25?-8:S.energy>60?4:0);
+const gpa=out?0:Math.round(Math.max(0,Math.min(5,score/18))*100)/100;
+const cls=out?"Semester deferred":gpa>=4.5?"First class":gpa>=3.5?"Second class upper":gpa>=2.4?"Second class lower":gpa>=1.5?"Third class":"Probation";
+const co=out?"All of them":score<30?"3":score<42?"2":score<52?"1":"0";
+const who=out?"The one who did too much":gpa>=4.5&&S.social<35?"The library ghost":gpa>=3.5&&S.social>=60?"The complete package":S.tags.hustle>=2?"The campus CEO":S.social>=75?"Mayor of the faculty":gpa>=3.5?"The serious one":S.money>=20000?"The stingy survivor":"The survivor";
+if(gpa>store.get())store.set(gpa);
+const text=`CAMPUS LIFE: I finished 100L first semester as "${who}". GPA ${gpa.toFixed(2)}, carryovers: ${co}, ${naira(S.money)} left${S.tags.heartbreak?", 1 heartbreak":""}. Can you beat it?`;
+el(`<div class="label">Statement of result</div><div class="card slip"><div class="gpa">${gpa.toFixed(2)}</div><div class="label">GPA out of 5.00</div><div class="stamp">${cls}</div><h2>${who}</h2>
+<dl><dt>Carryovers</dt><dd>${co}</dd><dt>Money left</dt><dd>${naira(S.money)}</dd><dt>Social life</dt><dd>${S.social}/100</dd><dt>Side hustles</dt><dd>${S.tags.hustle||0}</dd><dt>Heartbreaks</dt><dd>${S.tags.heartbreak||0}</dd><dt>Weeks survived</dt><dd>${S.week}/${WEEKS}</dd></dl></div>
+<button class="go" id="copy">Copy my result</button><textarea id="txt" rows="4" readonly>${text}</textarea><button id="again">Play again</button>`);
+const t=document.getElementById("txt"),b=document.getElementById("copy");
+b.onclick=()=>{const fail=()=>{t.select();b.textContent="Text selected. Copy it from below"};try{navigator.clipboard.writeText(text).then(()=>b.textContent="Copied. Paste it in the group",fail)}catch(e){fail()}};
+document.getElementById("again").onclick=start}
+title();
+</script>
+
+</body>
+</html>
