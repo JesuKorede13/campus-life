@@ -19,7 +19,7 @@ async function start() {
   const d = shuffle(EVENTS).slice(0, WEEKS - QUIZ_WEEKS.length),
     qs = quizSet();
   QUIZ_WEEKS.forEach((w, i) => d.splice(w - 1, 0, quizEvent(qs[i])));
-  S = { week: 1, money: 20000, grade: 45, energy: 75, social: 40, deck: d, tags: {}, missed: [] };
+  S = { week: 1, money: START_MONEY + lastResult().bonus, grade: 45, energy: 75, social: 40, deck: d, tags: {}, missed: [] };
   week();
 }
 function week() {
