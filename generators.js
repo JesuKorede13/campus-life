@@ -812,3 +812,139 @@ Object.assign(GEN, {
   "CSC 324": GEN["CSC 427"],
   "PHY 102": [
     () => {
+      const i = rnd(1, 12),
+        r = rnd(2, 30);
+      return make(
+        `Current ${i}A flows through ${r} ohms. Voltage?`,
+        i * r + " V",
+        i + r + " V",
+        i * i * r + " V",
+      );
+    },
+    () => {
+      const a = rnd(2, 40),
+        b = rnd(2, 40);
+      return make(
+        `${a} ohm and ${b} ohm in series. Total resistance?`,
+        a + b + " ohm",
+        a * b + " ohm",
+        Math.abs(a - b) + " ohm",
+      );
+    },
+    () => {
+      const v = pickOne([6, 12, 24, 220]),
+        i = rnd(1, 10);
+      return make(
+        `A ${v}V appliance draws ${i}A. Power?`,
+        v * i + " W",
+        v + i + " W",
+        v * i * 2 + " W",
+      );
+    },
+    () => {
+      const i = rnd(2, 9),
+        t = rnd(5, 60);
+      return make(`Charge passed by ${i}A in ${t}s?`, i * t + " C", i + t + " C", t + " C");
+    },
+  ],
+  "CSC 204": [
+    () => {
+      const n = rnd(2, 12);
+      return make(`How many subsets does a ${n}-element set have?`, 2 ** n, 2 * n, n * n);
+    },
+    () => {
+      const n = rnd(3, 30);
+      return make(
+        `Edges in a complete graph with ${n} vertices?`,
+        (n * (n - 1)) / 2,
+        n * (n - 1),
+        n,
+      );
+    },
+    () => {
+      const n = rnd(2, 60);
+      return make(`Edges in a tree with ${n} vertices?`, n - 1, n, n + 1);
+    },
+    () => {
+      const a = rnd(10, 40),
+        b = rnd(10, 40),
+        c = rnd(1, 9);
+      return make(`|A| = ${a}, |B| = ${b}, |A ∩ B| = ${c}. |A ∪ B|?`, a + b - c, a + b, a + b + c);
+    },
+  ],
+});
+const microGen = [
+  () => {
+    const p = rnd(1, 4) * 5,
+      k = rnd(1, 4);
+    return make(
+      `Price rises ${p}% and quantity demanded falls ${p * k}%. Elasticity (ignoring sign)?`,
+      k,
+      p * k,
+      k + 1,
+    );
+  },
+  () => {
+    const q = rnd(10, 90),
+      p = rnd(5, 40),
+      c = rnd(1, p - 1);
+    return make(
+      `${q} units sell at ₦${p} each and cost ₦${c} each. Profit?`,
+      "₦" + q * (p - c),
+      "₦" + q * p,
+      "₦" + q * c,
+    );
+  },
+];
+const macroGen = [
+  () => {
+    const [m, k] = pickOne([
+      [0.5, 2],
+      [0.6, 2.5],
+      [0.75, 4],
+      [0.8, 5],
+      [0.9, 10],
+    ]);
+    return make(`MPC = ${m}. Simple multiplier?`, k, k + 1, k * 2);
+  },
+  () => {
+    const c = rnd(20, 90),
+      i = rnd(5, 40),
+      g = rnd(5, 40),
+      x = rnd(5, 30),
+      m = rnd(5, 30);
+    return make(
+      `C=${c}, I=${i}, G=${g}, X=${x}, M=${m}. GDP by expenditure?`,
+      c + i + g + x - m,
+      c + i + g + x + m,
+      c + i + g,
+    );
+  },
+];
+const accGen = [
+  () => {
+    const l = rnd(2, 90) * 1000,
+      e = rnd(2, 90) * 1000;
+    return make(
+      `Assets ₦${l + e}, liabilities ₦${l}. Owner's equity?`,
+      "₦" + e,
+      "₦" + (l + e),
+      "₦" + l,
+    );
+  },
+  () => {
+    const s = rnd(50, 99) * 1000,
+      c = rnd(10, 49) * 1000;
+    return make(
+      `Sales ₦${s}, cost of sales ₦${c}. Gross profit?`,
+      "₦" + (s - c),
+      "₦" + (s + c),
+      "₦" + c,
+    );
+  },
+];
+for (const k of ["ECO 201", "ECO 301", "ECO 401"]) GEN[k] = microGen;
+for (const k of ["ECO 203", "ECO 331", "ECO 403"]) GEN[k] = macroGen;
+for (const k of ["ACC 101", "ACC 201"]) GEN[k] = accGen;
+for (const k of ["MAT 115", "ECO 207", "ECO 311"]) GEN[k] = GEN["MAT 101"];
+for (const k of ["ECO 319"]) GEN[k] = GEN["MAT 161"];
