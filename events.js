@@ -14,6 +14,14 @@ const EVENTS = [
       ],
       ["Follow from the window", "You caught every third word.", 0, -3, -8, 2],
       ["Get notes from a coursemate later", "The handwriting is a course on its own.", 0, -1, 4, 4],
+      [
+        "Don't bother. Go and chill",
+        "You had a lovely time. The attendance sheet did not have your name.",
+        0,
+        -7,
+        10,
+        6,
+      ],
     ],
   ],
   [
@@ -22,6 +30,14 @@ const EVENTS = [
       ["Try again at 2am", "Submitted! You've never loved a green tick so much.", -500, 4, -14, 0],
       ["Pay someone at a cyber café", "Done while you watched.", -1500, 3, 0, 0],
       ["Try again tomorrow", "Tomorrow the queue was longer and so was your stress.", 0, -5, -8, 0],
+      [
+        "Whatever, leave it",
+        "Peace of mind today. A late registration queue is waiting for you.",
+        0,
+        -8,
+        8,
+        0,
+      ],
     ],
   ],
   [
@@ -59,6 +75,7 @@ const EVENTS = [
       ],
       ["Cram each one the night before", "Three nights, no sleep, mixed results.", 0, 3, -22, 0],
       ["Focus on the one you understand", "One excellent score. Two mysteries.", 0, -5, -4, 0],
+      ["Who cares? Enjoy your week", "Very relaxing week. Very interesting scores.", 0, -10, 12, 6],
     ],
   ],
   [
@@ -154,6 +171,14 @@ const EVENTS = [
         8,
         4,
       ],
+      [
+        "Switch off the alarm",
+        "Best sleep in weeks. You don't even know what was taught.",
+        0,
+        -7,
+        14,
+        0,
+      ],
     ],
   ],
   [
@@ -198,6 +223,7 @@ const EVENTS = [
     [
       ["Answer what you know", "Some of it was right.", 0, 3, -6, 0],
       ["Look at your neighbour's paper", "He was writing a different set.", 0, -10, -5, -3],
+      ["Write your name and submit", "First to finish. The lecturer stopped smiling.", 0, -9, 6, 3],
     ],
   ],
   [
@@ -262,6 +288,7 @@ const EVENTS = [
     [
       ["Attend", "Someone finally explained it properly.", -600, 11, -15, 5],
       ["Watch videos at home", "One video became eleven. Two were on the course.", 0, 2, -6, 0],
+      ["Night class for what? Press phone", "Your thumb got a full workout.", 0, -5, 7, 2],
     ],
   ],
   [
@@ -333,6 +360,14 @@ const EVENTS = [
     [
       ["Attempt it", "Half correct. He liked the confidence.", 0, 6, -4, 5],
       ["Study your shoes", "The shoes are fine. He moved on.", 0, -2, 0, -2],
+      [
+        "Say “I don't know” with full chest",
+        "The class cheered. The lecturer wrote something down.",
+        0,
+        -6,
+        0,
+        8,
+      ],
     ],
   ],
   [
@@ -355,6 +390,7 @@ const EVENTS = [
     [
       ["Buy and practise", "Patterns. You see patterns now.", -1000, 10, -6, 0],
       ["Read the whole note instead", "Noble. Long. Very long.", 0, 5, -13, 0],
+      ["Exam is far, abeg", "It was not as far as you thought.", 0, -5, 6, 0],
     ],
   ],
   [
