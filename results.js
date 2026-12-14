@@ -1,5 +1,25 @@
 // Exams: GPA, class, titles, the result slip and the share message.
 
+// The reward earned from the last finished semester, kept on this phone.
+function lastResult() {
+  try {
+    return JSON.parse(localStorage.getItem("cl-last")) || { bonus: 0 };
+  } catch (e) {
+    return { bonus: 0 };
+  }
+}
+// Works out the next reward, saves it, and returns it. A deferred semester counts as GPA 0.
+function saveReward(gpa) {
+  const before = lastResult().gpa;
+  const base = (REWARDS.find(([min]) => gpa >= min) || [0, 0])[1];
+  const comeback = before !== undefined && gpa - before >= COMEBACK_RISE - 0.001;
+  const reward = { gpa, comeback, bonus: base + (comeback ? COMEBACK_BONUS : 0) };
+  try {
+    localStorage.setItem("cl-last", JSON.stringify(reward));
+  } catch (e) {}
+  return reward;
+}
+
 const TITLES = [
   [
     ["First class, drinking garri", "Sapa cannot stop my brain", "Brilliant and broke"],
@@ -63,6 +83,7 @@ function end() {
   const shown = out ? "N/A" : gpa.toFixed(2),
     term = `${level || 100}L ${level && sem === 2 ? "second" : "first"} semester`;
   forget();
+  const reward = saveReward(gpa);
   if (!out && gpa > store.get()) store.set(gpa);
   const link = GAME_LINK,
     quiz = `${chosen ? chosen.code + " " : ""}quiz: ${S.tags.quiz || 0}/${QUIZ_WEEKS.length}`;
@@ -74,6 +95,7 @@ function end() {
     : "";
   el(`<div class="label">Statement of result</div><div class="card slip"><div class="gpa">${shown}</div><div class="label">GPA out of 5.00</div><div class="stamp">${cls}</div><h2>${who}</h2>${status ? `<p class="down">${status}</p>` : ""}
 <dl><dt>Pop quizzes</dt><dd>${S.tags.quiz || 0}/${QUIZ_WEEKS.length}</dd><dt>Carryovers</dt><dd>${co}</dd><dt>Money left</dt><dd>${naira(S.money)}</dd><dt>Social life</dt><dd>${S.social}/100</dd><dt>Side hustles</dt><dd>${S.tags.hustle || 0}</dd><dt>Heartbreaks</dt><dd>${S.tags.heartbreak || 0}</dd><dt>Weeks survived</dt><dd>${S.week}/${WEEKS}</dd></dl></div>
+<p><b>${reward.bonus ? `Next semester reward: +${naira(reward.bonus)}${reward.comeback ? " (includes comeback bonus)" : ""}` : "No reward this time. Raise your GPA to earn one."}</b></p>
 <button class="go" id="copy">Copy my result</button><textarea id="txt" rows="4" readonly>${text}</textarea><button id="again">Play again</button><button id="change">Change course</button>${missed}`);
   document.getElementById("change").onclick = title;
   const t = document.getElementById("txt"),
