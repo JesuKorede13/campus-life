@@ -19,7 +19,16 @@ async function start() {
   const d = shuffle(EVENTS).slice(0, WEEKS - QUIZ_WEEKS.length),
     qs = quizSet();
   QUIZ_WEEKS.forEach((w, i) => d.splice(w - 1, 0, quizEvent(qs[i])));
-  S = { week: 1, money: START_MONEY + lastResult().bonus, grade: 45, energy: 75, social: 40, deck: d, tags: {}, missed: [] };
+  S = {
+    week: 1,
+    money: START_MONEY + lastResult().bonus,
+    grade: 45,
+    energy: 75,
+    social: 40,
+    deck: d,
+    tags: {},
+    missed: [],
+  };
   week();
 }
 function week() {
@@ -64,7 +73,7 @@ function pick(c) {
   save();
   const last = S.week === WEEKS || S.energy <= 0;
   el(
-    `<div class="label">Week ${S.week} of ${WEEKS}</div>${meters()}<div class="card"><h2>${out}</h2><div class="chips">${chip("Money", dm, 1)}${fed ? chip("Feeding and transport", -UPKEEP, 1) : ""}${chip("Grades", dg)}${chip("Energy", de)}${chip("Social", ds)}</div>${note ? `<p class="down">${note}</p>` : ""}<p class="label">Feeding and transport is charged every week, whatever you answer. Weekly rest: Energy +4</p></div><button class="go" id="next">${last ? (S.energy <= 0 ? (S.week >= SICK_WEEK ? "Drag yourself to the exam hall" : "You can't go on") : "Write your exams") : "Next week"}</button>`,
+    `<div class="label">Week ${S.week} of ${WEEKS}</div>${meters()}<div class="card"><h2>${out}</h2><div class="chips">${chip("Money", dm, 1)}${fed ? chip("Feeding and transport", -UPKEEP, 1) : ""}${chip("Grades", dg)}${chip("Energy", de)}${chip("Social", ds)}</div>${note ? `<p class="down">${note}</p>` : ""}<p class="label">Grades build your final GPA. Feeding and transport is charged every week, whatever you answer. Weekly rest: Energy +4</p></div><button class="go" id="next">${last ? (S.energy <= 0 ? (S.week >= SICK_WEEK ? "Drag yourself to the exam hall" : "You can't go on") : "Write your exams") : "Next week"}</button>`,
   );
   document.getElementById("next").onclick = () => {
     if (last) end();
