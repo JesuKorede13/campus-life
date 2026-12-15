@@ -56,6 +56,10 @@ ${b ? `<p class="label">Your best GPA: ${b.toFixed(2)}</p>` : ""}${k ? `<button 
     syncBack();
     if (fac && !ready)
       note("Coming soon. You will get general questions for now. Course rep? Help us add yours.");
+    else if (!fac)
+      note(
+        "Pick your faculty above to get questions from your own courses. General only has a few easy ones.",
+      );
     else if (ready && !list.length)
       note("No quiz courses this semester. You will get general questions.");
   };
