@@ -12,17 +12,22 @@ async function start() {
     );
   }
   starting = false;
+  const inCareer = nextCareer,
+    cx = careerExtras(inCareer);
+  nextCareer = false;
   const count = 3 + Math.floor(Math.random() * 3);
   QUIZ_WEEKS = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])
     .slice(0, count)
     .sort((a, b) => a - b);
-  const d = shuffle(EVENTS).slice(0, WEEKS - QUIZ_WEEKS.length),
+  const d = shuffle(EVENTS.concat(cx.events)).slice(0, WEEKS - QUIZ_WEEKS.length),
     qs = quizSet();
+  if (cx.defence) d[d.length - 1] = cx.defence;
   QUIZ_WEEKS.forEach((w, i) => d.splice(w - 1, 0, quizEvent(qs[i])));
   S = {
     week: 1,
-    money: START_MONEY + lastResult().bonus,
-    grade: 45,
+    money: START_MONEY + lastResult().bonus + cx.money,
+    grade: clamp(45 + cx.grade, 10),
+    career: inCareer,
     energy: 75,
     social: 40,
     deck: d,
