@@ -1,4 +1,5 @@
 // The landing page (course picker) and the back button.
+let wantGeneral = false;
 
 function title() {
   const b = store.get(),
@@ -8,7 +9,7 @@ function title() {
 <p>A new semester begins. You have ${naira(START_MONEY + lastResult().bonus)}, plenty of hope and 13 weeks until exams.</p>
 <p>Every week costs ${naira(UPKEEP)} to feed and move around. Run out of energy and your semester is over.</p>
 ${lastResult().bonus ? `<p class="up"><b>Last semester reward: +${naira(lastResult().bonus)} added to your starting money.</b></p>` : ""}
-<div class="card"><p class="label">Pop quiz questions</p><label class="pick label" for="fac">Faculty</label><select id="fac"><option value="">General</option>${FACULTIES.map((x, i) => `<option value="${i}">${x[0]}</option>`).join("")}</select>
+<div class="card"><p class="label">Pop quiz questions</p><label class="pick label" for="fac">Faculty</label><select id="fac"><option value="">Pick your faculty</option>${FACULTIES.map((x, i) => `<option value="${i}">${x[0]}</option>`).join("")}<option value="g">General</option></select>
 <label class="pick label" for="dept" hidden>Department</label><select id="dept" hidden></select><label class="pick label" for="level" hidden>Level</label><select id="level" hidden>${[100, 200, 300, 400, 500].map((l) => `<option value="${l}">${l} level</option>`).join("")}</select><label class="pick label" for="sem" hidden>Semester</label><select id="sem" hidden><option value="1">First semester</option><option value="2">Second semester</option></select><label class="pick label" for="course" hidden>Course</label><select id="course" hidden></select><p id="outline" hidden></p></div>
 <div class="card"><p class="label">Career mode</p><p>Play every semester from your chosen level to graduation.</p>${cc ? (cc.over ? `<button class="go" id="ccont">See your career result</button>` : `<button class="go" id="ccont">Continue career: ${termName(cc.level, cc.sem)}</button>`) : ""}<button id="career">${cc ? "Start a new career" : "Start career mode"}</button></div>
 ${b ? `<p class="label">Your best GPA: ${b.toFixed(2)}</p>` : ""}${k ? `<button class="go" id="cont">Continue from week ${k.S.week}</button><button id="start">Start a new semester</button>` : `<button class="go" id="start">Resume lectures</button>`}`);
@@ -56,14 +57,20 @@ ${b ? `<p class="label">Your best GPA: ${b.toFixed(2)}</p>` : ""}${k ? `<button 
       (i) => (app.querySelector(`label[for=${i}]`).hidden = $(i).hidden),
     );
     syncBack();
-    if (fac && !ready)
-      note("Coming soon. You will get general questions for now. Course rep? Help us add yours.");
-    else if (!fac)
+    wantGeneral = F.value === "g";
+    const blocked = !wantGeneral && !ready;
+    $("start").disabled = blocked;
+    $("career").disabled = blocked || wantGeneral;
+    if (F.value === "")
       note(
-        "Pick your faculty above to get questions from your own courses. General only has a few easy ones.",
+        "Pick your faculty and department to begin. Not sure? Choose General at the bottom of the list.",
       );
-    else if (ready && !list.length)
-      note("No quiz courses this semester. You will get general questions.");
+    else if (wantGeneral)
+      note(
+        "General: a few easy questions for everyone. Career mode needs a faculty and department.",
+      );
+    else if (!ready) note("Coming soon. Pick another department, or choose General to play now.");
+    else if (!list.length) note("No quiz courses this semester. You will get general questions.");
   };
   const depts = () => {
     const fac = FACULTIES[F.value === "" ? -1 : +F.value];
@@ -74,7 +81,7 @@ ${b ? `<p class="label">Your best GPA: ${b.toFixed(2)}</p>` : ""}${k ? `<button 
       : "";
   };
   const at = FACULTIES.findIndex((x) => x[1].some((y) => y[0] === dept));
-  F.value = at < 0 ? "" : String(at);
+  F.value = at < 0 ? (wantGeneral ? "g" : "") : String(at);
   depts();
   if (at >= 0) D.value = dept;
   if (level) L.value = level;
@@ -107,6 +114,7 @@ const syncBack = () => {
 };
 function goBack() {
   if (document.getElementById("fac")) {
+    wantGeneral = false;
     dept = null;
     chosen = null;
     level = 0;
