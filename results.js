@@ -58,7 +58,10 @@ function end() {
   const spent = S.energy <= 0,
     sick = spent && S.week >= SICK_WEEK,
     out = spent && !sick;
-  let score = S.grade + (sick ? -20 : S.energy < 25 ? -8 : S.energy > 60 ? 4 : 0);
+  let score =
+    S.grade +
+    (sick ? -20 : S.energy < 25 ? -8 : S.energy > 60 ? 4 : 0) +
+    (S.social >= SQUAD_HIGH ? 3 : S.social <= SQUAD_LOW ? -3 : 0);
   const gpa = out ? 0 : Math.round(Math.max(0, Math.min(5, (score - 4) / 18.4)) * 100) / 100;
   const cls = out
     ? "Semester deferred"
