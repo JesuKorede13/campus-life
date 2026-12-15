@@ -51,6 +51,8 @@ function week() {
   app.querySelectorAll("[data-i]").forEach((b) => (b.onclick = () => pick(cs[+b.dataset.i])));
 }
 function pick(c) {
+  // a gamble choice has [chance, outcome, money, grades, energy, social] as its 8th item
+  if (c[7] && Math.random() < c[7][0]) c = [c[0], ...c[7].slice(1)];
   const [, out, dm, raw, de, ds, tag] = c;
   const dg = raw > 0 && S.grade >= 65 ? Math.ceil(raw * (S.grade >= 80 ? 0.25 : 0.5)) : raw;
   S.money += dm;
@@ -67,6 +69,13 @@ function pick(c) {
     note = "You couldn't afford to eat properly this week. Energy −12.";
   }
   if (S.energy > 0) S.energy = clamp(S.energy + 4);
+  if (S.energy > 0 && S.social >= SQUAD_HIGH) {
+    S.energy = clamp(S.energy + 2);
+    note += " Your squad checked on you. Energy +2.";
+  } else if (S.energy > 0 && S.social <= SQUAD_LOW) {
+    S.energy = clamp(S.energy - 2);
+    note += " You felt alone this week. Energy −2.";
+  }
   const chip = (n, v, f) =>
     v
       ? `<span class="${v > 0 ? "up" : "down"}">${n} ${f ? naira(v) : (v > 0 ? "+" : "−") + Math.abs(v)}</span>`
