@@ -414,4 +414,111 @@ const EVENTS = [
       ["Wear your own", "You're in the picture. Slightly off theme.", 0, 0, 0, -6],
     ],
   ],
+  [
+    "You are pressed and the exam has just started. The toilet is far.",
+    [
+      ["Hold it and write fast", "You wrote like your life depended on it. It did.", 0, 3, -10, 0],
+      [
+        "Ask to be excused",
+        "The invigilator watched you like a hawk. Relief, but lost time.",
+        0,
+        -2,
+        2,
+        0,
+      ],
+      ["Leave and come back", "Time is time. You finished half the paper.", 0, -6, 4, 0],
+      ["Skip the exam and go home", "Your stomach is calm. Your result is not.", 0, -12, 6, 0],
+    ],
+  ],
+  [
+    "It is the weekend. The only open toilet is locked and the guard has the key.",
+    [
+      [
+        "Find the guard",
+        "You found him eating. He was not happy, but the door opened.",
+        -200,
+        0,
+        -6,
+        0,
+      ],
+      ["Walk to the hostel", "A long walk. You arrived a changed person.", 0, 0, -10, 2],
+      ["Beg a stranger's hostel", "A kind soul let you in. You owe them a drink.", -300, 0, -3, 4],
+      ["Hold it in", "Your whole afternoon was ruined.", 0, -3, -14, 0],
+    ],
+  ],
+  [
+    "You trekked to school in rain. The lecture was cancelled when you arrived.",
+    [
+      [
+        "Wait for the next class",
+        "You sat in wet clothes. You learned something from the next class.",
+        0,
+        3,
+        -8,
+        0,
+      ],
+      ["Go back home", "You wasted fare and gained a cold.", -800, 0, -10, 0],
+      [
+        "Gist with coursemates",
+        "Best conversation of the week, and now you're wet and warm.",
+        -300,
+        0,
+        -3,
+        6,
+      ],
+      ["Read in the library", "Dry, quiet and surprisingly productive.", 0, 5, -6, -1],
+    ],
+  ],
+  [
+    "A vendor sells you meat pie. The bottle water looks half full but sealed.",
+    [
+      ["Eat it anyway", "Your stomach filed a complaint.", -300, -1, -14, 0],
+      ["Ask for a refund", "He swore on his mother. No refund.", 0, 0, -4, -1],
+      ["Buy from another vendor", "Costly but safe. Lesson learned.", -600, 0, 2, 0],
+      ["Skip lunch", "You studied hungry. Focus was low.", 0, 1, -10, 0],
+    ],
+  ],
+  [
+    "You helped a friend sign the attendance sheet. At the end, they tore it.",
+    [
+      ["Laugh and re-sign", "The friendship survived. Barely.", 0, 0, -3, 3],
+      [
+        "Report to the course rep",
+        "Fair is fair. Your friend is no longer speaking to you.",
+        0,
+        1,
+        -4,
+        -6,
+      ],
+      ["Demand an apology", "They bought you suya. Peace restored.", -100, 0, 2, 5],
+      ["Let it slide", "You wrote it off in your head.", 0, 0, 0, -2],
+    ],
+  ],
+  [
+    "Lecturers say exam results will be out this week. They are not.",
+    [
+      ["Check the portal hourly", "Nothing. Your eyes hurt.", 0, -2, -8, 0],
+      ["Ask the course rep", 'He said "Wait". You waited.', 0, 0, -2, 1],
+      ["Study for the next course", "You used the anxiety productively.", 0, 5, -8, 0],
+      ["Go and see the lecturer", "He is in a meeting. Forever.", -500, 0, -10, 0],
+    ],
+  ],
+  [
+    "The lecturer announces an online class. Your data is almost finished.",
+    [
+      ["Buy data", "You attended. The network dropped twice.", -1000, 4, -4, 0],
+      ["Use a friend's hotspot", "Free class and a friend slightly annoyed.", 0, 3, -3, -1],
+      ["Watch the recording later", "You never watched it.", 0, -5, 6, 0],
+      ["Skip it", "Your phone did not move. Neither did your grades.", 0, -6, 8, 0],
+    ],
+  ],
+  [
+    "It is voltage day. The lecturer asks a question about Ohm's law.",
+    [
+      ["Answer confidently", "Right! The hall applauded softly.", 0, 7, -3, 4],
+      ["Guess and pray", "Wrong, but the lecturer smiled.", 0, -1, -3, 2],
+      ["Whisper to your neighbour", "You both got caught.", 0, -3, -3, -2],
+      ["Pretend to write", "He called another name.", 0, 0, 0, 0],
+    ],
+  ],
 ];
