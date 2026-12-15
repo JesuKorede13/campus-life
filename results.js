@@ -84,6 +84,7 @@ function end() {
     term = `${level || 100}L ${level && sem === 2 ? "second" : "first"} semester`;
   forget();
   const reward = saveReward(gpa);
+  const cr = S.career ? careerRecord(gpa, out) : null;
   if (!out && gpa > store.get()) store.set(gpa);
   const link = GAME_LINK,
     quiz = `${chosen ? chosen.code + " " : ""}quiz: ${S.tags.quiz || 0}/${QUIZ_WEEKS.length}`;
@@ -96,7 +97,11 @@ function end() {
   el(`<div class="label">Statement of result</div><div class="card slip"><div class="gpa">${shown}</div><div class="label">GPA out of 5.00</div><div class="stamp">${cls}</div><h2>${who}</h2>${status ? `<p class="down">${status}</p>` : ""}
 <dl><dt>Pop quizzes</dt><dd>${S.tags.quiz || 0}/${QUIZ_WEEKS.length}</dd><dt>Carryovers</dt><dd>${co}</dd><dt>Money left</dt><dd>${naira(S.money)}</dd><dt>Social life</dt><dd>${S.social}/100</dd><dt>Side hustles</dt><dd>${S.tags.hustle || 0}</dd><dt>Heartbreaks</dt><dd>${S.tags.heartbreak || 0}</dd><dt>Weeks survived</dt><dd>${S.week}/${WEEKS}</dd></dl></div>
 <p><b>${reward.bonus ? `Next semester reward: +${naira(reward.bonus)}${reward.comeback ? " (includes comeback bonus)" : ""}` : "No reward this time. Raise your GPA to earn one."}</b></p>
-<button class="go" id="copy">Copy my result</button><textarea id="txt" rows="4" readonly>${text}</textarea><button id="again">Play again</button><button id="change">Change course</button>${missed}`);
+<button class="go" id="copy">Copy my result</button><textarea id="txt" rows="4" readonly>${text}</textarea>${
+    cr
+      ? `<p class="${cr.over ? "down" : "up"}">${cr.note}</p><button class="go" id="again">${cr.over ? "See your career result" : "Continue: " + cr.next}</button><button id="change">Back to menu</button>`
+      : `<button id="again">Play again</button><button id="change">Change course</button>`
+  }${missed}`);
   document.getElementById("change").onclick = title;
   const t = document.getElementById("txt"),
     b = document.getElementById("copy");
@@ -113,5 +118,5 @@ function end() {
       fail();
     }
   };
-  document.getElementById("again").onclick = start;
+  document.getElementById("again").onclick = cr ? (cr.over ? graduate : careerIntro) : start;
 }
