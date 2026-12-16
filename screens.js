@@ -44,6 +44,7 @@ ${b ? `<p class="label">Your best GPA: ${b.toFixed(2)}</p>` : ""}${k ? `<button 
     const fac = FACULTIES[F.value === "" ? -1 : +F.value];
     D.hidden = !fac;
     dept = fac ? D.value : null;
+    theme(dept);
     const info = fac && fac[1].find((x) => x[0] === dept),
       ready = !!(info && info[2]);
     L.hidden = M.hidden = !ready;
