@@ -22,14 +22,15 @@ const store = {
   },
 };
 function el(html) {
+  theme(dept);
   app.innerHTML = html;
   scrollTo(0, 0);
   syncBack();
 }
 function meters() {
   const m = (n, v) =>
-    `<div class="m"><div class="row"><span class="label">${n}</span><b>${v}</b></div><div class="bar"><i class="${v < 25 ? "low" : ""}" style="width:${v}%"></i></div></div>`;
-  return `<div class="meters"><div class="m"><div class="label">Money</div><b>${naira(S.money)}</b></div>${m("Grades", S.grade)}${m("Energy", S.energy)}${m("Social", S.social)}</div>`;
+    `<div class="m m-${n.toLowerCase()}"><div class="row"><span class="label">${n}</span><b>${v}</b></div><div class="bar"><i class="${v < 25 ? "low" : ""}" style="width:${v}%"></i></div></div>`;
+  return `<div class="meters"><div class="m m-money"><div class="label">Money</div><b>${naira(S.money)}</b></div>${m("Grades", S.grade)}${m("Energy", S.energy)}${m("Social", S.social)}</div>`;
 }
 // keep the semester in progress on this phone, so a reload doesn't lose it
 function save() {
